@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SHJN World</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#faf7f5;color:#6b6266;
+font:15px/1.6 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}b{color:#a8455a;font-size:22px}
+@media (prefers-color-scheme:dark){body{background:#161314;color:#b3a9ad}b{color:#e48a9c}}</style></head>
+<body><div style="text-align:center"><b>SHJN World</b><p id="m">여는 중…</p></div>
+<script>
+fetch('url.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>location.replace(j.url+location.hash))
+.catch(()=>{document.getElementById('m').textContent='지금은 PC가 꺼져 있어서 못 열어요';});
+</script></body></html>
