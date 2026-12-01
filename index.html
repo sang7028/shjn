@@ -37,18 +37,18 @@ async function go(auth, remember){
   try{ base=(await (await fetch('url.json?t='+Date.now(),{cache:'no-store'})).json()).url.replace(/\/$/,'')+'/'; }
   catch(e){ m.textContent='주소를 못 가져왔어요. 잠시 뒤에 다시 해 주세요'; $('again').hidden=false; return; }
   let r;
-  try{ r=await fetch(base+'bundle',{headers:{Authorization:auth},cache:'no-store'}); }
+  try{ r=await fetch(base+'bundle',{headers:auth?{Authorization:auth}:{},cache:'no-store'}); }
   catch(e){ m.textContent='지금은 상현 PC가 꺼져 있거나 막 다시 켜지는 중이에요. 1~2분 뒤 다시 해 주세요'; $('again').hidden=false; return; }
-  if(r.status===401){ try{localStorage.removeItem(K);sessionStorage.removeItem(K);}catch(e){} ask('아이디나 비밀번호가 달라요'); return; }
+  if(r.status===401){ if(!auth){ ask(''); return; } try{localStorage.removeItem(K);sessionStorage.removeItem(K);}catch(e){} ask('아이디나 비밀번호가 달라요'); return; }
   if(r.status===429){ ask('비밀번호를 너무 많이 틀렸어요. 10분 뒤에 다시 해 주세요'); return; }
   if(!r.ok){ m.textContent='오류가 났어요 ('+r.status+')'; $('again').hidden=false; return; }
-  try{ (remember?localStorage:sessionStorage).setItem(K,auth); }catch(e){}
+  if(auth){ try{ (remember?localStorage:sessionStorage).setItem(K,auth); }catch(e){} }
   let html=await r.text();
-  html=html.replace('<head>','<head><script>window.API_BASE='+JSON.stringify(base)+';window.API_AUTH='+JSON.stringify(auth)+';</'+'script>');
+  html=html.replace('<head>','<head><script>window.API_BASE='+JSON.stringify(base)+';window.API_AUTH='+JSON.stringify(auth||'')+';</'+'script>');
   document.open(); document.write(html); document.close();
 }
 let saved=null; try{ saved=localStorage.getItem(K)||sessionStorage.getItem(K); }catch(e){}
 $('again').onclick=()=>saved?go(saved,true):ask('');
 f.onsubmit=e=>{ e.preventDefault(); saved='Basic '+btoa(unescape(encodeURIComponent($('u').value.trim()+':'+$('p').value))); go(saved,$('r').checked); };
-if(saved) go(saved,true); else ask('');
+go(saved||null,true);   // 저장된 게 없어도 한 번 로그인했던 IP면 바로 열림
 </script></body></html>
