@@ -16,9 +16,13 @@ input[type=text],input[type=password]{width:100%;font:inherit;font-size:16px;pad
 label{font-size:13px;display:flex;gap:6px;align-items:center}
 button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:11px;background:var(--accent);color:#fff;cursor:pointer}
 #m{min-height:24px;margin-top:12px;font-size:14px}
+.pc{display:inline-flex;align-items:center;gap:7px;margin-top:6px;padding:5px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px}
+.pc i{width:9px;height:9px;border-radius:50%;background:#bbb}.pc.on i{background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.18)}.pc.off i{background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.15)}
+.pc.wait i{animation:blink 1s infinite}@keyframes blink{50%{opacity:.25}}
 </style></head>
 <body><div class="box">
 <h1>SHJN World</h1>
+<div class="pc wait" id="pc"><i></i><span>PC 확인 중…</span></div>
 <form id="f" hidden>
   <input id="u" type="text" placeholder="아이디" autocomplete="username" inputmode="numeric">
   <input id="p" type="password" placeholder="비밀번호" autocomplete="current-password">
@@ -30,15 +34,20 @@ button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:11px;ba
 </div>
 <script>
 const K='shjn_auth', $=id=>document.getElementById(id), m=$('m'), f=$('f');
+function pc(state, txt){ const e=$('pc'); e.className='pc '+state; e.lastChild.textContent=txt; }
+let retryT=null;
+function waitPC(auth){ pc('off','PC 꺼짐 · 켜지면 자동으로 열림 (대기 중)'); clearTimeout(retryT); retryT=setTimeout(()=>go(auth,true),15000); }
 function ask(msg){ f.hidden=false; m.textContent=msg||''; $('again').hidden=true; }
 async function go(auth, remember){
   m.textContent='여는 중…'; $('again').hidden=true;
   let base;
   try{ base=(await (await fetch('url.json?t='+Date.now(),{cache:'no-store'})).json()).url.replace(/\/$/,'')+'/'; }
-  catch(e){ m.textContent='주소를 못 가져왔어요. 잠시 뒤에 다시 해 주세요'; $('again').hidden=false; return; }
+  catch(e){ m.textContent='주소를 못 가져왔어요. 잠시 뒤에 다시 해 주세요'; $('again').hidden=false; waitPC(auth); return; }
+  try{ const pr=await fetch(base+'ping',{cache:'no-store'}); if(!pr.ok) throw 0; pc('on','PC 켜짐'); }
+  catch(e){ m.textContent='상현 PC가 꺼져 있거나 막 켜지는 중이에요. 켜지면 자동으로 열려요'; $('again').hidden=false; waitPC(auth); return; }
   let r;
   try{ r=await fetch(base+'bundle',{headers:auth?{Authorization:auth}:{},cache:'no-store'}); }
-  catch(e){ m.textContent='지금은 상현 PC가 꺼져 있거나 막 다시 켜지는 중이에요. 1~2분 뒤 다시 해 주세요'; $('again').hidden=false; return; }
+  catch(e){ m.textContent='지금은 상현 PC가 꺼져 있거나 막 다시 켜지는 중이에요. 켜지면 자동으로 열려요'; $('again').hidden=false; waitPC(auth); return; }
   if(r.status===401){ if(!auth){ ask(''); return; } try{localStorage.removeItem(K);sessionStorage.removeItem(K);}catch(e){} ask('아이디나 비밀번호가 달라요'); return; }
   if(r.status===429){ ask('비밀번호를 너무 많이 틀렸어요. 10분 뒤에 다시 해 주세요'); return; }
   if(!r.ok){ m.textContent='오류가 났어요 ('+r.status+')'; $('again').hidden=false; return; }
