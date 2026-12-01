@@ -22,7 +22,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:11px;ba
 </style></head>
 <body><div class="box">
 <h1>SHJN World</h1>
-<div class="pc wait" id="pc"><i></i><span>PC 확인 중…</span></div>
+<div class="pc wait" id="pc"><i></i><span>서버 확인 중…</span></div>
 <form id="f" hidden>
   <input id="u" type="text" placeholder="아이디" autocomplete="username" inputmode="numeric">
   <input id="p" type="password" placeholder="비밀번호" autocomplete="current-password">
@@ -36,18 +36,18 @@ button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:11px;ba
 const K='shjn_auth', $=id=>document.getElementById(id), m=$('m'), f=$('f');
 function pc(state, txt){ const e=$('pc'); e.className='pc '+state; e.lastChild.textContent=txt; }
 let retryT=null;
-function waitPC(auth){ pc('off','PC 꺼짐 · 켜지면 자동으로 열림 (대기 중)'); clearTimeout(retryT); retryT=setTimeout(()=>go(auth,true),15000); }
+function waitPC(auth){ pc('off','서버 꺼짐 · 켜지면 자동으로 열림 (대기 중)'); clearTimeout(retryT); retryT=setTimeout(()=>go(auth,true),15000); }
 function ask(msg){ f.hidden=false; m.textContent=msg||''; $('again').hidden=true; }
 async function go(auth, remember){
   m.textContent='여는 중…'; $('again').hidden=true;
   let base;
   try{ base=(await (await fetch('url.json?t='+Date.now(),{cache:'no-store'})).json()).url.replace(/\/$/,'')+'/'; }
   catch(e){ m.textContent='주소를 못 가져왔어요. 잠시 뒤에 다시 해 주세요'; $('again').hidden=false; waitPC(auth); return; }
-  try{ const pr=await fetch(base+'ping',{cache:'no-store'}); if(!pr.ok) throw 0; pc('on','PC 켜짐'); }
-  catch(e){ m.textContent='상현 PC가 꺼져 있거나 막 켜지는 중이에요. 켜지면 자동으로 열려요'; $('again').hidden=false; waitPC(auth); return; }
+  try{ const pr=await fetch(base+'ping',{cache:'no-store'}); if(!pr.ok) throw 0; pc('on','서버 켜짐'); }
+  catch(e){ m.textContent='서버가 꺼져 있거나 막 켜지는 중이에요. 켜지면 자동으로 열려요'; $('again').hidden=false; waitPC(auth); return; }
   let r;
   try{ r=await fetch(base+'bundle',{headers:auth?{Authorization:auth}:{},cache:'no-store'}); }
-  catch(e){ m.textContent='지금은 상현 PC가 꺼져 있거나 막 다시 켜지는 중이에요. 켜지면 자동으로 열려요'; $('again').hidden=false; waitPC(auth); return; }
+  catch(e){ m.textContent='지금은 서버가 꺼져 있거나 막 다시 켜지는 중이에요. 켜지면 자동으로 열려요'; $('again').hidden=false; waitPC(auth); return; }
   if(r.status===401){ if(!auth){ ask(''); return; } try{localStorage.removeItem(K);sessionStorage.removeItem(K);}catch(e){} ask('아이디나 비밀번호가 달라요'); return; }
   if(r.status===429){ ask('비밀번호를 너무 많이 틀렸어요. 10분 뒤에 다시 해 주세요'); return; }
   if(!r.ok){ m.textContent='오류가 났어요 ('+r.status+')'; $('again').hidden=false; return; }
