@@ -16,48 +16,49 @@ input[type=text],input[type=password]{width:100%;font:inherit;font-size:16px;pad
 label{font-size:13px;display:flex;gap:6px;align-items:center}
 button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:11px;background:var(--accent);color:#fff;cursor:pointer}
 #m{min-height:24px;margin-top:12px;font-size:14px}
-.pc{display:inline-flex;align-items:center;gap:7px;margin-top:6px;padding:5px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px}
-.pc i{width:9px;height:9px;border-radius:50%;background:#bbb}.pc.on i{background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.18)}.pc.off i{background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.15)}
-.pc.wait i{animation:blink 1s infinite}@keyframes blink{50%{opacity:.25}}
+.bar{height:3px;border-radius:3px;background:var(--line);overflow:hidden;margin:14px auto 0;max-width:180px}
+.bar i{display:block;height:100%;width:40%;background:var(--accent);border-radius:3px;animation:go 1.1s ease-in-out infinite}
+@keyframes go{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 </style></head>
 <body><div class="box">
 <h1>SHJN World</h1>
-<div class="pc wait" id="pc"><i></i><span>서버 확인 중…</span></div>
+<div class="bar" id="bar"><i></i></div>
 <form id="f" hidden>
-  <input id="u" type="text" placeholder="아이디" autocomplete="username" inputmode="numeric">
+  <input id="u" type="text" placeholder="아이디" autocomplete="username">
   <input id="p" type="password" placeholder="비밀번호" autocomplete="current-password">
-  <label><input type="checkbox" id="r" checked> 이 기기에서 기억하기</label>
+  <label><input type="checkbox" id="r" checked> 이 기기에서 기억하기 (30일)</label>
   <button>들어가기</button>
 </form>
 <p id="m">여는 중…</p>
 <button id="again" type="button" hidden>다시 시도</button>
 </div>
 <script>
-const K='shjn_auth', $=id=>document.getElementById(id), m=$('m'), f=$('f');
-function pc(state, txt){ const e=$('pc'); e.className='pc '+state; e.lastChild.textContent=txt; }
-let retryT=null;
-function waitPC(auth){ pc('off','서버 꺼짐 · 켜지면 자동으로 열림 (대기 중)'); clearTimeout(retryT); retryT=setTimeout(()=>go(auth,true),15000); }
-function ask(msg){ f.hidden=false; m.textContent=msg||''; $('again').hidden=true; }
-async function go(auth, remember){
-  m.textContent='여는 중…'; $('again').hidden=true;
-  let base;
-  try{ base=(await (await fetch('url.json?t='+Date.now(),{cache:'no-store'})).json()).url.replace(/\/$/,'')+'/'; }
-  catch(e){ m.textContent='주소를 못 가져왔어요. 잠시 뒤에 다시 해 주세요'; $('again').hidden=false; waitPC(auth); return; }
-  try{ const pr=await fetch(base+'ping',{cache:'no-store'}); if(!pr.ok) throw 0; pc('on','서버 켜짐'); }
-  catch(e){ m.textContent='서버가 꺼져 있거나 막 켜지는 중이에요. 켜지면 자동으로 열려요'; $('again').hidden=false; waitPC(auth); return; }
-  let r;
-  try{ r=await fetch(base+'bundle',{headers:auth?{Authorization:auth}:{},cache:'no-store'}); }
-  catch(e){ m.textContent='지금은 서버가 꺼져 있거나 막 다시 켜지는 중이에요. 켜지면 자동으로 열려요'; $('again').hidden=false; waitPC(auth); return; }
-  if(r.status===401){ if(!auth){ ask(''); return; } try{localStorage.removeItem(K);sessionStorage.removeItem(K);}catch(e){} ask('아이디나 비밀번호가 달라요'); return; }
-  if(r.status===429){ ask('비밀번호를 너무 많이 틀렸어요. 10분 뒤에 다시 해 주세요'); return; }
-  if(!r.ok){ m.textContent='오류가 났어요 ('+r.status+')'; $('again').hidden=false; return; }
-  if(auth){ try{ (remember?localStorage:sessionStorage).setItem(K,auth); }catch(e){} }
-  let html=await r.text();
-  html=html.replace('<head>','<head><script>window.API_BASE='+JSON.stringify(base)+';window.API_AUTH='+JSON.stringify(auth||'')+';</'+'script>');
-  document.open(); document.write(html); document.close();
+const API='https://script.google.com/macros/s/AKfycbx6awcDqmtNxirngla7d-zULPG30MID-wGzhvFFD6l-wbbt4BVakRrRsJ4qKKb1LJXDOA/exec';
+const K='shjn_s', $=id=>document.getElementById(id), m=$('m'), f=$('f');
+const call=async p=>{ const r=await fetch(API,{method:'POST',body:JSON.stringify(p)}); if(!r.ok) throw new Error('응답 '+r.status); return r.json(); };
+const gunzip=async b64=>{ const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+  return await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); };
+const busy=on=>{ $('bar').hidden=!on; };
+function ask(msg){ busy(false); f.hidden=false; m.textContent=msg||''; $('again').hidden=true; setTimeout(()=>$('u').focus(),50); }
+function forget(){ try{ localStorage.removeItem(K); sessionStorage.removeItem(K); localStorage.removeItem('shjn_auth'); }catch(e){} }
+async function boot(s){
+  busy(true); f.hidden=true; $('again').hidden=true; m.textContent='여는 중…';
+  let j;
+  try{ j=await call({action:'boot', s}); }
+  catch(e){ busy(false); m.textContent='연결이 안 돼요. 인터넷 확인 후 다시 시도해 주세요'; $('again').hidden=false; return; }
+  if(!j.ok){ if(j.auth===false){ forget(); ask(''); return; } busy(false); m.textContent='오류: '+(j.error||''); $('again').hidden=false; return; }
+  if(!j.html){ busy(false); m.textContent='화면 코드가 아직 안 올라왔어요'; return; }
+  const [html, raw]=await Promise.all([gunzip(j.html), gunzip(j.raw)]);
+  const inj='<script>window.API_URL='+JSON.stringify(API)+';window.API_S='+JSON.stringify(s)+';window.RAW='+raw.replace(/</g,'\\u003c')+';</'+'script>';
+  document.open(); document.write(html.replace('<head>','<head>'+inj)); document.close();
 }
 let saved=null; try{ saved=localStorage.getItem(K)||sessionStorage.getItem(K); }catch(e){}
-$('again').onclick=()=>saved?go(saved,true):ask('');
-f.onsubmit=e=>{ e.preventDefault(); saved='Basic '+btoa(unescape(encodeURIComponent($('u').value.trim()+':'+$('p').value))); go(saved,$('r').checked); };
-go(saved||null,true);   // 저장된 게 없어도 한 번 로그인했던 IP면 바로 열림
+$('again').onclick=()=>saved? boot(saved) : ask('');
+f.onsubmit=async e=>{ e.preventDefault(); busy(true); m.textContent='확인 중…';
+  let j; try{ j=await call({action:'login', id:$('u').value.trim(), pw:$('p').value, remember:$('r').checked}); }
+  catch(x){ ask('연결이 안 돼요. 잠시 뒤에 다시 해 주세요'); return; }
+  if(!j.ok){ ask(j.error||'아이디나 비밀번호가 달라요'); return; }
+  saved=j.s; try{ ($('r').checked?localStorage:sessionStorage).setItem(K,j.s); }catch(x){}
+  boot(j.s); };
+saved? boot(saved) : ask('');
 </script></body></html>
