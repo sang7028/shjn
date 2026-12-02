@@ -26,7 +26,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:11px;ba
 <form id="f" hidden>
   <input id="u" type="text" placeholder="아이디" autocomplete="username">
   <input id="p" type="password" placeholder="비밀번호" autocomplete="current-password">
-  <label><input type="checkbox" id="r" checked> 이 기기에서 기억하기 (30일)</label>
+  <label><input type="checkbox" id="r" checked> 이 기기 · 이 인터넷에서 자동 로그인</label>
   <button>들어가기</button>
 </form>
 <p id="m">여는 중…</p>
@@ -39,26 +39,38 @@ const call=async p=>{ const r=await fetch(API,{method:'POST',body:JSON.stringify
 const gunzip=async b64=>{ const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
   return await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); };
 const busy=on=>{ $('bar').hidden=!on; };
+let IP=null;
+const getIP=async()=>{ if(IP!==null) return IP; try{ const c=new AbortController(); setTimeout(()=>c.abort(),2500);
+  IP=(await (await fetch('https://api.ipify.org?format=json',{signal:c.signal,cache:'no-store'})).json()).ip||''; }catch(e){ IP=''; } return IP; };
+const who=()=>{ try{ return localStorage.getItem('memoMe')||''; }catch(e){ return ''; } };
 function ask(msg){ busy(false); f.hidden=false; m.textContent=msg||''; $('again').hidden=true; setTimeout(()=>$('u').focus(),50); }
-function forget(){ try{ localStorage.removeItem(K); sessionStorage.removeItem(K); localStorage.removeItem('shjn_auth'); }catch(e){} }
-async function boot(s){
-  busy(true); f.hidden=true; $('again').hidden=true; m.textContent='여는 중…';
-  let j;
-  try{ j=await call({action:'boot', s}); }
-  catch(e){ busy(false); m.textContent='연결이 안 돼요. 인터넷 확인 후 다시 시도해 주세요'; $('again').hidden=false; return; }
-  if(!j.ok){ if(j.auth===false){ forget(); ask(''); return; } busy(false); m.textContent='오류: '+(j.error||''); $('again').hidden=false; return; }
-  if(!j.html){ busy(false); m.textContent='화면 코드가 아직 안 올라왔어요'; return; }
-  const [html, raw]=await Promise.all([gunzip(j.html), gunzip(j.raw)]);
-  const inj='<script>window.API_URL='+JSON.stringify(API)+';window.API_S='+JSON.stringify(s)+';window.RAW='+raw.replace(/</g,'\\u003c')+';</'+'script>';
+function forget(){ try{ localStorage.removeItem(K); sessionStorage.removeItem(K); localStorage.removeItem('shjn_auth'); localStorage.removeItem(CK); }catch(e){} }
+const CK='shjn_cache', FRESH=30*60*1000;   // 30분 안에 다시 열면 저장된 화면 바로 (새 숫자는 뒤에서 받아 옴)
+const cacheGet=()=>{ try{ const c=JSON.parse(localStorage.getItem(CK)||'null'); return c && Date.now()-c.at<FRESH ? c : null; }catch(e){ return null; } };
+const cachePut=(html,raw)=>{ try{ localStorage.setItem(CK, JSON.stringify({at:Date.now(), html, raw})); }catch(e){} };
+async function render(s, gzHtml, gzRaw, bg){
+  const [html, raw]=await Promise.all([gunzip(gzHtml), gunzip(gzRaw)]);
+  const inj='<script>window.API_URL='+JSON.stringify(API)+';window.API_S='+JSON.stringify(s)+';window.API_BG='+(bg?1:0)+';window.RAW_B64='+JSON.stringify(gzRaw)+';window.RAW='+raw.replace(/</g,'\\u003c')+';</'+'script>';
   document.open(); document.write(html.replace('<head>','<head>'+inj)); document.close();
 }
+async function boot(s, withIp){
+  busy(true); f.hidden=true; $('again').hidden=true; m.textContent='여는 중…';
+  let j;
+  try{ j=await call({action:'boot', s, ip: withIp? await getIP() : undefined, ua:navigator.userAgent, me:who()}); }
+  catch(e){ busy(false); m.textContent='연결이 안 돼요. 인터넷 확인 후 다시 시도해 주세요'; $('again').hidden=false; return; }
+  if(!j.ok){ if(j.auth===false){ forget(); if(!withIp){ boot(null, true); return; } ask(''); return; } busy(false); m.textContent='오류: '+(j.error||''); $('again').hidden=false; return; }
+  if(!j.html){ busy(false); m.textContent='화면 코드가 아직 안 올라왔어요'; return; }
+  if(j.s){ s=j.s; saved=s; try{ localStorage.setItem(K,s); }catch(e){} }   // 기억된 인터넷이라 자동으로 들어옴
+  cachePut(j.html, j.raw);
+  render(s, j.html, j.raw, false);
+}
 let saved=null; try{ saved=localStorage.getItem(K)||sessionStorage.getItem(K); }catch(e){}
-$('again').onclick=()=>saved? boot(saved) : ask('');
+$('again').onclick=()=>boot(saved, !saved);
 f.onsubmit=async e=>{ e.preventDefault(); busy(true); m.textContent='확인 중…';
-  let j; try{ j=await call({action:'login', id:$('u').value.trim(), pw:$('p').value, remember:$('r').checked}); }
+  let j; try{ j=await call({action:'login', id:$('u').value.trim(), pw:$('p').value, remember:$('r').checked, ip:await getIP(), ua:navigator.userAgent, me:who()}); }
   catch(x){ ask('연결이 안 돼요. 잠시 뒤에 다시 해 주세요'); return; }
   if(!j.ok){ ask(j.error||'아이디나 비밀번호가 달라요'); return; }
   saved=j.s; try{ ($('r').checked?localStorage:sessionStorage).setItem(K,j.s); }catch(x){}
   boot(j.s); };
-saved? boot(saved) : ask('');
+{ const c=saved && cacheGet(); if(c) render(saved, c.html, c.raw, true); else if(saved) boot(saved); else boot(null, true); }
 </script></body></html>
