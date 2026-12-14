@@ -1,0 +1,29 @@
+name: 내일 일정 알림
+on:
+  schedule:
+    - cron: '0 12 * * *'   # 매일 밤 9시 (한국)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 내일 일정 보내기 (내용은 로그에 안 남김)
+        env:
+          URL: ${{ secrets.SHJN_URL }}
+          KEY: ${{ secrets.SHJN_KEY }}
+        run: |
+          out=$(curl -sS -L -H 'Content-Type: text/plain' --data "{\"action\":\"remind\",\"key\":\"$KEY\"}" "$URL")
+          echo "$out" | grep -o '"ok":[a-z]*' | head -1
+          echo "$out" | grep -o '"sent":[a-z]*' | head -1 || true
+      - uses: actions/checkout@v4
+        if: ${{ github.event_name == 'schedule' }}
+      - name: 한 달에 한 번 기록 (자동 실행이 꺼지지 않게)
+        if: ${{ github.event_name == 'schedule' }}
+        run: |
+          if [ "$(date -u +%d)" = "01" ]; then
+            date -u +%F > .keepalive
+            git config user.name "shjn-bot"; git config user.email "shjn-bot@users.noreply.github.com"
+            git add .keepalive && git commit -m "keepalive" && git push || true
+          fi
