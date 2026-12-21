@@ -9,20 +9,46 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink2);
 font:15px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;padding:16px}
-.box{width:100%;max-width:320px;text-align:center}
-h1{color:var(--accent);font-size:26px;margin:0 0 4px}
+.box{width:100%;max-width:360px;text-align:center}
+.logo{width:64px;height:64px;margin:0 auto 12px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#ff6f93,#c0506a);box-shadow:0 10px 26px rgba(192,80,106,.32)}
+.logo svg{width:34px;height:34px}
+h1{color:var(--ink);font-size:28px;letter-spacing:-.03em;margin:0}
+.tag{margin:2px 0 0;font-size:14px;color:var(--ink2)}
+#who{margin-top:26px}
+#who h2{font-size:17px;color:var(--ink);margin:0 0 12px;letter-spacing:-.01em}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 10px 14px;border-radius:22px;background:var(--card);border:2px solid transparent;box-shadow:0 1px 2px rgba(40,20,30,.06),0 8px 24px rgba(40,20,30,.07);color:var(--ink);font-weight:400;transition:transform .15s,border-color .15s,box-shadow .15s}
+.wc:hover{transform:translateY(-2px)}.wc:active{transform:scale(.97)}
+.wc .av{width:76px;height:76px;border-radius:50%;background:#fff5f8;display:grid;place-items:center}
+.wc .av svg{width:66px;height:66px}
+.wc b{font-size:17px}.wc small{font-size:12.5px;color:var(--ink2)}
+.wc.on{border-color:var(--accent);box-shadow:0 0 0 4px rgba(192,80,106,.14),0 8px 24px rgba(40,20,30,.08)}
+.hello{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px;font-size:14px;color:var(--ink2)}
+.hello .mini{width:28px;height:28px}.hello .mini svg{width:28px;height:28px}
+.hello button{background:none;color:var(--accent);padding:0;font-weight:600;font-size:13px}
 form{display:grid;gap:10px;margin-top:18px;text-align:left}
 input[type=text],input[type=password]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 label{font-size:13px;display:flex;gap:6px;align-items:center}
-button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:11px;background:var(--accent);color:#fff;cursor:pointer}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px;background:var(--accent);color:#fff;cursor:pointer}
+form button{background:linear-gradient(135deg,#ff6f93,#c0506a);box-shadow:0 8px 18px rgba(192,80,106,.28);font-size:16px}
 #m{min-height:24px;margin-top:12px;font-size:14px}
 .bar{height:3px;border-radius:3px;background:var(--line);overflow:hidden;margin:14px auto 0;max-width:180px}
 .bar i{display:block;height:100%;width:40%;background:var(--accent);border-radius:3px;animation:go 1.1s ease-in-out infinite}
 @keyframes go{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 </style></head>
 <body><div class="box">
+<div class="logo"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 20.3l-1.3-1.2C6 14.9 3 12.2 3 8.9 3 6.2 5.1 4 7.8 4c1.5 0 3 .7 4.2 1.9C13.2 4.7 14.7 4 16.2 4 18.9 4 21 6.2 21 8.9c0 3.3-3 6-7.7 10.2L12 20.3z"/></svg></div>
 <h1>SHJN World</h1>
+<p class="tag">쑹이 ♥ 뚱이</p>
 <div class="bar" id="bar"><i></i></div>
+<div id="who" hidden>
+  <h2>누가 들어와요?</h2>
+  <div class="cards">
+    <button type="button" class="wc" data-w="상현"><span class="av"><svg viewBox="0 0 64 64"><circle cx="10" cy="30" r="8" fill="#a86b3c"/><circle cx="10" cy="30" r="4.5" fill="#f2c9a0"/><circle cx="54" cy="30" r="8" fill="#a86b3c"/><circle cx="54" cy="30" r="4.5" fill="#f2c9a0"/><circle cx="32" cy="32" r="22" fill="#a86b3c"/><path d="M16,32 C16,20 28,20 32,27 C36,20 48,20 48,32 C48,46 40,50 32,50 C24,50 16,46 16,32Z" fill="#f2c9a0"/><circle cx="26" cy="32" r="2.6" fill="#2b1d14"/><circle cx="38" cy="32" r="2.6" fill="#2b1d14"/><circle cx="26.8" cy="31" r=".9" fill="#fff"/><circle cx="38.8" cy="31" r=".9" fill="#fff"/><ellipse cx="21" cy="40" rx="3.4" ry="2" fill="#f39bb3" opacity=".75"/><ellipse cx="43" cy="40" rx="3.4" ry="2" fill="#f39bb3" opacity=".75"/><path d="M27.5,43 Q32,47 36.5,43" fill="none" stroke="#5a3a22" stroke-width="1.8" stroke-linecap="round"/></svg></span><b>쑹이</b><small>상현</small></button>
+    <button type="button" class="wc" data-w="지나"><span class="av"><svg viewBox="0 0 64 64"><path d="M12,16 L24,10 L20,26Z" fill="#f39bb3"/><path d="M52,16 L40,10 L44,26Z" fill="#f39bb3"/><circle cx="32" cy="34" r="23" fill="#f6b8c8"/><circle cx="24.5" cy="29" r="2.6" fill="#2b1d14"/><circle cx="39.5" cy="29" r="2.6" fill="#2b1d14"/><circle cx="25.3" cy="28" r=".9" fill="#fff"/><circle cx="40.3" cy="28" r=".9" fill="#fff"/><ellipse cx="18.5" cy="38" rx="4" ry="2.4" fill="#ef7f9f" opacity=".6"/><ellipse cx="45.5" cy="38" rx="4" ry="2.4" fill="#ef7f9f" opacity=".6"/><ellipse cx="32" cy="39" rx="9" ry="6.3" fill="#f39bb3"/><ellipse cx="29" cy="39" rx="1.6" ry="2.2" fill="#c96a86"/><ellipse cx="35" cy="39" rx="1.6" ry="2.2" fill="#c96a86"/><path d="M28,48.5 Q32,51.5 36,48.5" fill="none" stroke="#c96a86" stroke-width="1.6" stroke-linecap="round"/></svg></span><b>뚱이</b><small>지나</small></button>
+  </div>
+</div>
+<div class="hello" id="hello" hidden><span class="mini" id="helloAv"></span><span id="helloTx"></span><button type="button" id="helloCh">바꾸기</button></div>
 <form id="f" hidden>
   <input id="u" type="text" placeholder="아이디" autocomplete="username">
   <input id="p" type="password" placeholder="비밀번호" autocomplete="current-password">
@@ -43,7 +69,21 @@ let IP=null;
 const getIP=async()=>{ if(IP!==null) return IP; try{ const c=new AbortController(); setTimeout(()=>c.abort(),2500);
   IP=(await (await fetch('https://api.ipify.org?format=json',{signal:c.signal,cache:'no-store'})).json()).ip||''; }catch(e){ IP=''; } return IP; };
 const who=()=>{ try{ return localStorage.getItem('memoMe')||''; }catch(e){ return ''; } };
-function ask(msg){ busy(false); f.hidden=false; m.textContent=msg||''; $('again').hidden=true; setTimeout(()=>$('u').focus(),50); }
+const FACE={'상현':document.querySelector('.wc[data-w="상현"] .av').innerHTML,'지나':document.querySelector('.wc[data-w="지나"] .av').innerHTML};
+const NICK={'상현':'쑹이','지나':'뚱이'};
+/* 쑹이 · 뚱이 고르기: then 이 있으면 고르자마자 이어서 (자동 로그인 기기) */
+function pickWho(then){
+  busy(false); $('who').hidden=false; $('hello').hidden=true; m.textContent='';
+  document.querySelectorAll('.wc').forEach(b=>{ b.classList.toggle('on', b.dataset.w===who());
+    b.onclick=()=>{ try{ localStorage.setItem('memoMe', b.dataset.w); }catch(e){}
+      document.querySelectorAll('.wc').forEach(x=>x.classList.toggle('on', x===b));
+      if(then){ $('who').hidden=true; then(); } else { showHello(); f.hidden=false; setTimeout(()=>$('p').value? 0 : ($('u').value? $('p') : $('u')).focus(),60); } }; });
+}
+function showHello(){ const w=who(); if(!w) return; $('who').hidden=true; $('hello').hidden=false; $('helloAv').innerHTML=FACE[w]; $('helloTx').textContent=`${NICK[w]}(${w})로 들어가요`; }
+$('helloCh').onclick=()=>{ f.hidden=true; pickWho(null); };
+function ask(msg){ busy(false); $('again').hidden=true;
+  if(!who()){ pickWho(null); m.textContent=msg||''; return; }
+  showHello(); f.hidden=false; m.textContent=msg||''; setTimeout(()=>$('u').focus(),50); }
 function forget(){ try{ localStorage.removeItem(K); sessionStorage.removeItem(K); localStorage.removeItem('shjn_auth'); localStorage.removeItem(CK); }catch(e){} }
 const CK='shjn_cache', FRESH=30*60*1000;   // 30분 안에 다시 열면 저장된 화면 바로 (새 숫자는 뒤에서 받아 옴)
 const cacheGet=()=>{ try{ const c=JSON.parse(localStorage.getItem(CK)||'null'); return c && Date.now()-c.at<FRESH ? c : null; }catch(e){ return null; } };
@@ -62,15 +102,16 @@ async function boot(s, withIp){
   if(!j.html){ busy(false); m.textContent='화면 코드가 아직 안 올라왔어요'; return; }
   if(j.s){ s=j.s; saved=s; try{ localStorage.setItem(K,s); }catch(e){} }   // 기억된 인터넷이라 자동으로 들어옴
   cachePut(j.html, j.raw);
+  if(!who()){ pickWho(()=>render(s, j.html, j.raw, false)); return; }
   render(s, j.html, j.raw, false);
 }
 let saved=null; try{ saved=localStorage.getItem(K)||sessionStorage.getItem(K); }catch(e){}
 $('again').onclick=()=>boot(saved, !saved);
-f.onsubmit=async e=>{ e.preventDefault(); busy(true); m.textContent='확인 중…';
+f.onsubmit=async e=>{ e.preventDefault(); if(!who()){ pickWho(null); return; } busy(true); m.textContent='확인 중…';
   let j; try{ j=await call({action:'login', id:$('u').value.trim(), pw:$('p').value, remember:$('r').checked, ip:await getIP(), ua:navigator.userAgent, me:who()}); }
   catch(x){ ask('연결이 안 돼요. 잠시 뒤에 다시 해 주세요'); return; }
   if(!j.ok){ ask(j.error||'아이디나 비밀번호가 달라요'); return; }
   saved=j.s; try{ ($('r').checked?localStorage:sessionStorage).setItem(K,j.s); }catch(x){}
   boot(j.s); };
-{ const c=saved && cacheGet(); if(c) render(saved, c.html, c.raw, true); else if(saved) boot(saved); else boot(null, true); }
+{ const c=saved && cacheGet(); if(c){ if(who()) render(saved, c.html, c.raw, true); else pickWho(()=>render(saved, c.html, c.raw, true)); } else if(saved) boot(saved); else boot(null, true); }
 </script></body></html>
