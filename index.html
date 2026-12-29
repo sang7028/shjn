@@ -63,6 +63,8 @@ form button{background:linear-gradient(135deg,#ff6f93,#c0506a);box-shadow:0 8px 
 const API='https://script.google.com/macros/s/AKfycbx6awcDqmtNxirngla7d-zULPG30MID-wGzhvFFD6l-wbbt4BVakRrRsJ4qKKb1LJXDOA/exec';
 const K='shjn_s', $=id=>document.getElementById(id), m=$('m'), f=$('f');
 const call=async p=>{ const r=await fetch(API,{method:'POST',body:JSON.stringify(p)}); if(!r.ok) throw new Error('응답 '+r.status); return r.json(); };
+{ const kj=new URLSearchParams(location.search).get('kj');   // 카톡 연결 버튼으로 들어옴 → 카카오 연결 화면으로
+  if(kj){ m.textContent='카카오 연결 화면으로 가는 중…'; call({action:'kakaoGo',k:kj}).then(j=>{ if(j.ok) location.href=j.url; else m.textContent=j.error||'링크 오류'; }).catch(e=>{ m.textContent='연결 실패: '+e.message; }); throw 'kj'; } }
 const gunzip=async b64=>{ const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
   return await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); };
 const busy=on=>{ $('bar').hidden=!on; };
